@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Quản lý Ngành Học</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4.0.0-beta2/dist/css/adminlte.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+  <style>
+    .table-actions button { margin-right: 5px; }
+  </style>
+</head>
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+<div class="app-wrapper">
+
+  <nav class="app-header navbar navbar-expand bg-body">
+    <div class="container-fluid">
+      <ul class="navbar-nav">
+        <li class="nav-item"><a class="nav-link" data-lte-toggle="sidebar" href="#" role="button"><i class="bi bi-list"></i></a></li>
+      </ul>
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="#" data-lte-toggle="fullscreen"><i class="bi bi-arrows-fullscreen"></i></a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+    <div class="sidebar-brand"><a href="/" class="brand-link"><span class="brand-text fw-light">HỆ THỐNG ĐÀO TẠO</span></a></div>
+    <div class="sidebar-wrapper">
+      <nav class="mt-2">
+        <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" role="navigation" data-accordion="false">
+          <li class="nav-header">QUẢN LÝ DỮ LIỆU</li>
+          <li class="nav-item"><a href="/n4/course.html" class="nav-link"><i class="nav-icon bi bi-book"></i><p>Khóa học</p></a></li>
+          <li class="nav-item"><a href="/n4/major.html" class="nav-link active"><i class="nav-icon bi bi-journal-bookmark"></i><p>Ngành học</p></a></li>
+          <li class="nav-item"><a href="/n4/training-program.html" class="nav-link"><i class="nav-icon bi bi-card-checklist"></i><p>Chuẩn CT Đào tạo</p></a></li>
+          <li class="nav-item"><a href="/n4/training-program-course.html" class="nav-link"><i class="nav-icon bi bi-list-columns-reverse"></i><p>Môn học CTĐT</p></a></li>
+        </ul>
+      </nav>
+    </div>
+  </aside>
+
+  <main class="app-main">
+    <div class="app-content-header">
+      <div class="container-fluid">
+        <div class="row">
+          <div class="col-sm-6"><h3 class="mb-0">Quản lý Ngành Học (Major)</h3></div>
+          <div class="col-sm-6">
+            <ol class="breadcrumb float-sm-end">
+              <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+              <li class="breadcrumb-item active" aria-current="page">Ngành học</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="app-content">
+      <div class="container-fluid">
+        <div class="card card-primary card-outline mb-4">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h3 class="card-title mb-0">Danh sách các Ngành học</h3>
+            <button class="btn btn-success btn-sm ms-auto" onclick="openCreateModal()"><i class="bi bi-plus-circle"></i> Thêm mới</button>
+            <button class="btn btn-secondary btn-sm ms-2" onclick="loadData()"><i class="bi bi-arrow-clockwise"></i> Làm mới</button>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-bordered table-hover mt-3">
+                <thead class="table-light">
+                  <tr>
+                    <th>Mã KH</th>
+                    <th>Tên Ngành Học</th>
+                    <th>Mô tả</th>
+                    <th>Ngày áp dụng</th>
+                    <th>Ngày hết hạn</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="dataTableBody">
+                  <tr><td colspan="7" class="text-center">Đang tải biểu mẫu...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="itemModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title" id="modalTitle">Thêm Ngành Học</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="itemForm">
+          <input type="hidden" id="itemId">
+          <div class="mb-3">
+            <label>Mã Ngành Học <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="code" required>
+          </div>
+          <div class="mb-3">
+            <label>Tên Ngành Học <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="name" required>
+          </div>
+          <div class="mb-3">
+            <label>Mô tả chi tiết</label>
+            <textarea class="form-control" id="description" rows="2"></textarea>
+          </div>
+          <div class="row mb-3">
+            <div class="col-6">
+              <label>Ngày có hiệu lực (Ex: 01/2023)</label>
+              <input type="text" class="form-control" id="effectiveDate">
+            </div>
+            <div class="col-6">
+              <label>Ngày hết hạn</label>
+              <input type="text" class="form-control" id="expiryDate">
+            </div>
+          </div>
+          <div class="mb-3 form-check">
+            <input type="checkbox" class="form-check-input" id="isActive" checked>
+            <label class="form-check-label" for="isActive">Kích hoạt (Đang mở)</label>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+        <button type="button" class="btn btn-primary" onclick="saveData()">Lưu dữ liệu</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/admin-lte@4.0.0-beta2/dist/js/adminlte.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+  const API_URL = '/api/v1/majors';
+  let modalInstance = null;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    modalInstance = new bootstrap.Modal(document.getElementById('itemModal'));
+    loadData();
+  });
+
+  async function loadData() {
+    const tbody = document.getElementById('dataTableBody');
+    tbody.innerHTML = '<tr><td colspan="7" class="text-center text-primary spinner-border border-0">Đang tải...</td></tr>';
+    
+    try {
+      const response = await fetch(API_URL);
+      if (!response.ok) throw new Error("API call failed");
+      const data = await response.json();
+      tbody.innerHTML = '';
+      if(data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center">Chưa có dữ liệu ngành học</td></tr>';
+        return;
+      }
+
+      data.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(item.code)}</strong></td>
+          <td>${escapeHtml(item.name)}</td>
+          <td>${escapeHtml(item.description)}</td>
+          <td>${escapeHtml(item.effectiveDate)}</td>
+          <td>${escapeHtml(item.expiryDate)}</td>
+          <td><span class="badge ${item.isActive ? 'bg-success' : 'bg-danger'}">${item.isActive ? 'Bật' : 'Tắt'}</span></td>
+          <td class="table-actions">
+            <button class="btn btn-sm btn-info text-white" onclick='openEditModal(${JSON.stringify(item).replace(/'/g, "&#39;")})'>Sửa</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteData('${item.id}')">Xóa</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    } catch (error) {
+      console.error(error);
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center text-danger">Lỗi kết nối Server</td></tr>';
+    }
+  }
+
+  function openCreateModal() {
+    document.getElementById('itemForm').reset();
+    document.getElementById('itemId').value = '';
+    document.getElementById('isActive').checked = true;
+    document.getElementById('modalTitle').innerText = 'Thêm Ngành Học Mới';
+    modalInstance.show();
+  }
+
+  function openEditModal(item) {
+    document.getElementById('itemForm').reset();
+    document.getElementById('modalTitle').innerText = 'Cập nhật Ngành Học';
+    
+    document.getElementById('itemId').value = item.id;
+    document.getElementById('code').value = item.code || '';
+    document.getElementById('name').value = item.name || '';
+    document.getElementById('description').value = item.description || '';
+    document.getElementById('effectiveDate').value = item.effectiveDate || '';
+    document.getElementById('expiryDate').value = item.expiryDate || '';
+    document.getElementById('isActive').checked = item.isActive !== false;
+    
+    modalInstance.show();
+  }
+
+  async function saveData() {
+    const id = document.getElementById('itemId').value;
+    const bodyData = {
+      code: document.getElementById('code').value,
+      name: document.getElementById('name').value,
+      description: document.getElementById('description').value,
+      effectiveDate: document.getElementById('effectiveDate').value,
+      expiryDate: document.getElementById('expiryDate').value,
+      isActive: document.getElementById('isActive').checked
+    };
+
+    if(!bodyData.code || !bodyData.name) {
+      Swal.fire('Lỗi', 'Vui lòng nhập đầy đủ Mã và Tên!', 'warning');
+      return;
+    }
+
+    try {
+      const url = id ? `${API_URL}/${id}` : API_URL;
+      const method = id ? 'PUT' : 'POST';
+      const response = await fetch(url, {
+        method: method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(bodyData)
+      });
+      if (!response.ok) throw new Error("Thao tác thất bại");
+      
+      Swal.fire('Thành công', id ? 'Cập nhật thành công!' : 'Thêm mới thành công!', 'success');
+      modalInstance.hide();
+      loadData();
+    } catch (error) {
+      Swal.fire('Lỗi', error.message, 'error');
+    }
+  }
+
+  function deleteData(id) {
+    Swal.fire({
+      title: 'Bạn có chắc chắn?', text: "Dữ liệu sẽ bị xóa và không thể phục hồi!", icon: 'warning',
+      showCancelButton: true, confirmButtonColor: '#d33', confirmButtonText: 'Xóa!'
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          const response = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+          if (!response.ok) throw new Error("Không thể xóa lúc này");
+          Swal.fire('Đã xóa!', 'Đã xóa ngành học thành công', 'success');
+          loadData();
+        } catch (error) {
+          Swal.fire('Lỗi', error.message, 'error');
+        }
+      }
+    });
+  }
+
+  function escapeHtml(text) {
+    if(!text) return '';
+    return text.toString().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+  }
+</script>
+</body>
+</html>
